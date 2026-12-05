@@ -1,0 +1,6 @@
+cd mrdm-pop-center
+git init -b main
+git add -A
+git commit -m "MR DM P.O.P Center web app v1.0.1"
+git remote add origin https://github.com/<username>/mrdm-pop-center.git
+git push -u origin main
