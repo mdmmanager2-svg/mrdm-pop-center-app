@@ -25,7 +25,26 @@ jobs:
           node-version: "20"
       - name: JS syntax check
         run: |
-          for f in js/*.js; do node --check "$f" && echo "OK $f"; done
+          shopt -s nullglob globstar
+          files=(js/**/*.js *.js)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "Koi .js file nahi mili (js/ folder bhi nahi) — check skip."
+            exit 0
+          fi
+          fail=0
+          for f in "${files[@]}"; do
+            if node --check "$f" 2>/dev/null; then
+              echo "OK   $f"
+            elif node --experimental-default-type=module --check "$f" 2>/dev/null; then
+              echo "OK   $f (module)"
+            else
+              echo "FAIL $f"
+              node --check "$f" || true
+              fail=1
+            fi
+          done
+          echo "Checked ${#files[@]} file(s), fail=$fail"
+          exit $fail
 
   deploy:
     name: Deploy
